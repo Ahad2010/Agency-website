@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xeven Solutions — Custom Software Development Agency</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#0a0a0a',
+                            darker: '#050505',
+                            gray: '#1a1a1a',
+                            grayLight: '#2a2a2a',
+                            green: '#00ff88',
+                            greenDim: 'rgba(0, 255, 136, 0.1)',
+                            greenGlow: 'rgba(0, 255, 136, 0.3)',
+                            text: '#e2e2e2',
+                            muted: '#888888'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: #0a0a0a;
+            color: #e2e2e2;
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+  
+ 
+
+        /* ===== CUSTOM CURSOR ===== */
+        .cursor-dot, .cursor-outline {
+            position: fixed; top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%; z-index: 9999;
+            pointer-events: none;
+        }
+        .cursor-dot { width: 6px; height: 6px; background: #00ff88; }
+        .cursor-outline {
+            width: 35px; height: 35px;
+            border: 1px solid rgba(0,255,136,0.4);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+        .cursor-outline.hovered {
+            width: 60px; height: 60px;
+            background: rgba(0,255,136,0.08);
+            border-color: transparent;
+        }
+
+        /* ===== PARTICLE CANVAS ===== */
+        #particle-canvas {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0; pointer-events: none;
+        }
+
+        /* ===== SCROLL REVEAL ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.9s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== GLASS CARDS ===== */
+        .glass-card {
+            background: rgba(26, 26, 26, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: all 0.4s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(0,255,136,0.2);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 30px rgba(0,255,136,0.05);
+        }
+
+        /* ===== SERVICE CARDS ===== */
+        .service-card {
+            background: rgba(17, 17, 17, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 40px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, #00ff88, transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .service-card:hover::before { opacity: 1; }
+        .service-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0,255,136,0.15);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .service-icon {
+            width: 60px; height: 60px;
+            border-radius: 16px;
+            background: rgba(0,255,136,0.1);
+            border: 1px solid rgba(0,255,136,0.2);
+            display: flex; align-items: center; justify-content: center;
+            color: #00ff88; font-size: 1.5rem;
+            margin-bottom: 24px;
+            transition: all 0.3s;
+        }
+        .service-card:hover .service-icon {
+            background: rgba(0,255,136,0.2);
+            transform: scale(1.1);
+        }
+
+        /* ===== PORTFOLIO CARDS ===== */
+        .portfolio-card {
+            position: relative; overflow: hidden;
+            border-radius: 20px; background: #111;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.4s ease;
+        }
+        .portfolio-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0,255,136,0.2);
+        }
+        .portfolio-card img {
+            transition: transform 0.5s ease;
+            width: 100%; height: 250px; object-fit: cover;
+        }
+        .portfolio-card:hover img { transform: scale(1.05); }
+        .portfolio-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.3) 50%, transparent 100%);
+            opacity: 0; transition: opacity 0.3s;
+            display: flex; flex-direction: column;
+            justify-content: flex-end; padding: 30px;
+        }
+        .portfolio-card:hover .portfolio-overlay { opacity: 1; }
+
+        /* ===== TECH STACK ===== */
+        .tech-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 50px;
+            font-size: 0.9rem; color: #aaa;
+            transition: all 0.3s; cursor: default;
+        }
+        .tech-badge:hover {
+            border-color: rgba(0,255,136,0.3);
+            color: #00ff88;
+            background: rgba(0,255,136,0.05);
+            transform: translateY(-2px);
+        }
+
+        /* ===== TESTIMONIALS ===== */
+        .testimonial-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 20px; padding: 30px;
+            transition: all 0.3s;
+        }
+        .testimonial-card:hover {
+            border-color: rgba(0,255,136,0.15);
+            transform: translateY(-5px);
+        }
+
+        /* ===== CONTACT FORM ===== */
+        .contact-form-wrapper {
+            background: rgba(17, 17, 17, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0,255,136,0.1);
+            border-radius: 24px; padding: 50px;
+            position: relative; overflow: hidden;
+        }
+        .contact-form-wrapper::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0,255,136,0.3), transparent);
+        }
+        .form-group { position: relative; margin-bottom: 25px; }
+        .form-input {
+            width: 100%; padding: 16px 20px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px; color: #fff;
+            font-size: 1rem; outline: none;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .form-input:focus {
+            border-color: rgba(0,255,136,0.4);
+            background: rgba(0,255,136,0.02);
+            box-shadow: 0 0 20px rgba(0,255,136,0.05);
+        }
+        .form-input::placeholder { color: #555; }
+        .form-textarea { min-height: 140px; resize: vertical; }
+        select.form-input option { background: #1a1a1a; color: #fff; }
+        .submit-btn {
+            width: 100%; padding: 16px;
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            border: none; border-radius: 12px;
+            color: #0a0a0a; font-size: 1rem; font-weight: 700;
+            font-family: 'Space Grotesk', sans-serif;
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,255,136,0.3);
+        }
+
+        /* ===== AI CHATBOT ===== */
+        #ai-chatbot {
+            position: fixed; bottom: 30px; right: 30px; z-index: 1000;
+        }
+        .chat-toggle {
+            width: 60px; height: 60px; border-radius: 50%;
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; color: #0a0a0a;
+            box-shadow: 0 10px 30px rgba(0,255,136,0.3);
+            transition: all 0.3s ease;
+            animation: pulse-glow 2s infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 10px 30px rgba(0,255,136,0.3); }
+            50% { box-shadow: 0 10px 40px rgba(0,255,136,0.5); }
+        }
+        .chat-toggle:hover { transform: scale(1.1); }
+        .chat-window {
+            position: absolute; bottom: 80px; right: 0;
+            width: 380px; max-height: 520px;
+            background: #111;
+            border: 1px solid rgba(0,255,136,0.2);
+            border-radius: 20px; overflow: hidden;
+            display: none; flex-direction: column;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        .chat-window.active { display: flex; }
+        .chat-header {
+            background: linear-gradient(135deg, rgba(0,255,136,0.1), rgba(0,255,136,0.05));
+            padding: 18px 20px;
+            border-bottom: 1px solid rgba(0,255,136,0.1);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .chat-close {
+            background: none; border: none; color: #555;
+            cursor: pointer; font-size: 1rem; transition: color 0.2s;
+        }
+        .chat-close:hover { color: #00ff88; }
+        .chat-messages {
+            flex: 1; overflow-y: auto; padding: 20px;
+            display: flex; flex-direction: column; gap: 12px;
+            max-height: 280px;
+        }
+        .chat-messages::-webkit-scrollbar { width: 4px; }
+        .chat-messages::-webkit-scrollbar-track { background: transparent; }
+        .chat-messages::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+        .message {
+            max-width: 85%; padding: 12px 16px;
+            border-radius: 16px; font-size: 0.88rem;
+            line-height: 1.5; animation: messagePop 0.3s ease;
+        }
+        @keyframes messagePop {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .message.bot {
+            background: rgba(0,255,136,0.08);
+            border: 1px solid rgba(0,255,136,0.15);
+            color: #e2e2e2; align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        .message.user {
+            background: rgba(255,255,255,0.08);
+            color: #fff; align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        .chat-input-area {
+            padding: 14px 16px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex; gap: 10px; align-items: center;
+        }
+        .chat-input {
+            flex: 1;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 25px; padding: 10px 16px;
+            color: #fff; font-size: 0.875rem; outline: none;
+            transition: border-color 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+        .chat-input:focus { border-color: rgba(0,255,136,0.4); }
+        .chat-send {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: #00ff88; border: none; color: #0a0a0a;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: transform 0.2s; flex-shrink: 0;
+        }
+        .chat-send:hover { transform: scale(1.1); }
+        .typing-indicator { display: flex; gap: 4px; padding: 8px 4px; }
+        .typing-indicator span {
+            width: 6px; height: 6px; background: #00ff88;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        .quick-suggestions {
+            display: flex; flex-wrap: wrap; gap: 7px;
+            padding: 4px 16px 12px;
+        }
+        .suggestion-chip {
+            padding: 5px 12px;
+            background: rgba(0,255,136,0.08);
+            border: 1px solid rgba(0,255,136,0.2);
+            border-radius: 20px; font-size: 0.78rem;
+            color: #00ff88; cursor: pointer; transition: all 0.2s;
+        }
+        .suggestion-chip:hover { background: rgba(0,255,136,0.2); }
+
+        /* ===== NAVIGATION ===== */
+        .nav-link { position: relative; overflow: hidden; }
+        .nav-link::after {
+            content: '';
+            position: absolute; bottom: -2px; left: 0;
+            width: 0; height: 2px;
+            background: #00ff88;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after { width: 100%; }
+
+        /* ===== HERO ===== */
+        .hero-gradient {
+            background: radial-gradient(ellipse at 50% 50%, rgba(0,255,136,0.08) 0%, transparent 70%);
+        }
+
+        /* ===== STATS ===== */
+        .stat-number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3rem; font-weight: 700;
+            color: #00ff88; line-height: 1;
+        }
+
+        /* ===== PROCESS STEPS ===== */
+        .process-step {
+            background: rgba(17,17,17,0.8);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 20px; padding: 36px;
+            position: relative; transition: all 0.4s ease;
+        }
+        .process-step:hover {
+            border-color: rgba(0,255,136,0.2);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .step-number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 4rem; font-weight: 800;
+            color: rgba(0,255,136,0.08);
+            position: absolute; top: 20px; right: 24px;
+            line-height: 1; user-select: none;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .loader-logo { font-size: 2.5rem; letter-spacing: 0.5rem; }
+            .chat-window { width: calc(100vw - 44px); right: -10px; }
+            .cursor-dot, .cursor-outline { display: none !important; }
+            .contact-form-wrapper { padding: 30px 20px; }
+            .service-card { padding: 28px 20px; }
+            .stat-number { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-green selection:text-brand-dark">
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot hidden md:block"></div>
+    <div class="cursor-outline hidden md:block"></div>
+
+ 
+
+    <!-- Particle Background -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- ===== NAVIGATION ===== -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-5 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="#home" class="text-2xl font-display font-bold text-white tracking-tighter hover-trigger">
+                Xeven<span class="text-brand-green">.</span>
+            </a>
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium tracking-wide">
+                <a href="#home" class="nav-link text-gray-300 hover:text-brand-green transition-colors hover-trigger">Home</a>
+                <a href="#services" class="nav-link text-gray-300 hover:text-brand-green transition-colors hover-trigger">Services</a>
+                <a href="#portfolio" class="nav-link text-gray-300 hover:text-brand-green transition-colors hover-trigger">Portfolio</a>
+                <a href="#tech" class="nav-link text-gray-300 hover:text-brand-green transition-colors hover-trigger">Tech Stack</a>
+                <a href="#process" class="nav-link text-gray-300 hover:text-brand-green transition-colors hover-trigger">Process</a>
+                <a href="#about" class="nav-link text-gray-300 hover:text-brand-green transition-colors hover-trigger">About</a>
+                <a href="#contact" class="px-5 py-2.5 bg-brand-green text-brand-dark font-semibold rounded-full hover:bg-white transition-all hover-trigger">
+                    Get a Quote <i class="fas fa-arrow-right ml-1 text-xs"></i>
+                </a>
+            </div>
+            <button class="md:hidden text-white text-xl" id="mobile-menu-btn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="fixed inset-0 bg-brand-darker z-40 hidden flex-col items-center justify-center space-y-8">
+        <a href="#home" class="text-2xl text-white hover:text-brand-green mobile-link">Home</a>
+        <a href="#services" class="text-2xl text-white hover:text-brand-green mobile-link">Services</a>
+        <a href="#portfolio" class="text-2xl text-white hover:text-brand-green mobile-link">Portfolio</a>
+        <a href="#tech" class="text-2xl text-white hover:text-brand-green mobile-link">Tech Stack</a>
+        <a href="#process" class="text-2xl text-white hover:text-brand-green mobile-link">Process</a>
+        <a href="#about" class="text-2xl text-white hover:text-brand-green mobile-link">About</a>
+        <a href="#contact" class="text-2xl text-brand-green mobile-link">Get a Quote</a>
+        <button id="close-menu" class="absolute top-6 right-6 text-white text-2xl"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- ===== HERO SECTION ===== -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 hero-gradient">
+        <div class="relative z-10 text-center px-4 max-w-6xl mx-auto">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-green/10 border border-brand-green/20 text-brand-green text-sm font-medium mb-8 reveal">
+                <span class="w-2 h-2 rounded-full bg-brand-green animate-pulse"></span>
+                Operating across Pakistan, UAE, KSA &amp; USA
+            </div>
+            <h1 class="text-5xl md:text-7xl lg:text-8xl font-display font-bold text-white mb-6 tracking-tight reveal" style="transition-delay:100ms">
+                Custom Software<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-green to-emerald-400 italic">Development</span><br>
+                <span class="text-4xl md:text-6xl lg:text-7xl">for Enterprises &amp; Startups</span>
+            </h1>
+            <p class="max-w-3xl mx-auto text-gray-400 text-lg md:text-xl mb-12 leading-relaxed reveal" style="transition-delay:200ms">
+                We're a team of experts delivering digital success for more than a decade. From web applications to AI-powered solutions — we build what drives your business forward.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center reveal" style="transition-delay:300ms">
+                <a href="#contact" class="group px-8 py-4 bg-brand-green text-brand-dark font-bold rounded-full hover:bg-white transition-all hover-trigger">
+                    Start Your Project <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+                </a>
+                <a href="#portfolio" class="px-8 py-4 border border-white/20 text-white font-medium rounded-full hover:border-brand-green hover:text-brand-green transition-all hover-trigger">
+                    View Our Work
+                </a>
+            </div>
+        </div>
+      
+    </section>
+
+    <!-- ===== STATS SECTION ===== -->
+    <section class="py-20 px-6 border-y border-white/5 bg-brand-darker">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center reveal">
+                <div>
+                    <div class="stat-number mb-2" data-target="150">0+</div>
+                    <div class="text-gray-400 text-sm">Projects Delivered</div>
+                </div>
+                <div>
+                    <div class="stat-number mb-2" data-target="50">0+</div>
+                    <div class="text-gray-400 text-sm">Expert Developers</div>
+                </div>
+                <div>
+                    <div class="stat-number mb-2" data-target="10">0+</div>
+                    <div class="text-gray-400 text-sm">Years Experience</div>
+                </div>
+                <div>
+                    <div class="stat-number mb-2" data-target="4">0</div>
+                    <div class="text-gray-400 text-sm">Countries Served</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SERVICES SECTION ===== -->
+    <section id="services" class="py-32 px-6 relative">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <p class="text-brand-green font-mono text-sm mb-4 tracking-widest">WHAT WE DO</p>
+                <h2 class="text-4xl md:text-5xl font-display font-bold mb-4">Our <span class="text-brand-green">Services</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">We deliver end-to-end software solutions tailored to your business needs.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="service-card reveal hover-trigger">
+                    <div class="service-icon"><i class="fas fa-laptop-code"></i></div>
+                    <h3 class="text-xl font-bold text-white mb-3">Custom Software Development</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-4">Tailored software solutions designed to meet unique business needs, improve efficiency, and accelerate digital transformation seamlessly.</p>
+                    <a href="#contact" class="text-brand-green text-sm font-medium hover:text-white transition-colors">Learn More <i class="fas fa-arrow-right ml-1 text-xs"></i></a>
+                </div>
+                <div class="service-card reveal hover-trigger" style="transition-delay:100ms">
+                    <div class="service-icon"><i class="fas fa-mobile-alt"></i></div>
+                    <h3 class="text-xl font-bold text-white mb-3">Mobile App Development</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-4">Native and cross-platform mobile applications for iOS and Android. From concept to App Store — we handle everything with precision.</p>
+                    <a href="#contact" class="text-brand-green text-sm font-medium hover:text-white transition-colors">Learn More <i class="fas fa-arrow-right ml-1 text-xs"></i></a>
+                </div>
+                <div class="service-card reveal hover-trigger" style="transition-delay:200ms">
+                    <div class="service-icon"><i class="fas fa-brain"></i></div>
+                    <h3 class="text-xl font-bold text-white mb-3">AI/ML Product Development</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-4">Harness the power of artificial intelligence. We build intelligent systems that learn, predict, and automate your business processes.</p>
+                    <a href="#contact" class="text-brand-green text-sm font-medium hover:text-white transition-colors">Learn More <i class="fas fa-arrow-right ml-1 text-xs"></i></a>
+                </div>
+                <div class="service-card reveal hover-trigger">
+                    <div class="service-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3 class="text-xl font-bold text-white mb-3">Data Analytics</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-4">Transform raw data into actionable insights. Custom dashboards, reporting tools, and predictive analytics for smarter decisions.</p>
+                    <a href="#contact" class="text-brand-green text-sm font-medium hover:text-white transition-colors">Learn More <i class="fas fa-arrow-right ml-1 text-xs"></i></a>
+                </div>
+                <div class="service-card reveal hover-trigger" style="transition-delay:100ms">
+                    <div class="service-icon"><i class="fas fa-cloud"></i></div>
+                    <h3 class="text-xl font-bold text-white mb-3">DevOps &amp; Cloud Management</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-4">Scalable cloud infrastructure on AWS, Azure, and GCP. CI/CD pipelines, containerization, and 24/7 monitoring included.</p>
+                    <a href="#contact" class="text-brand-green text-sm font-medium hover:text-white transition-colors">Learn More <i class="fas fa-arrow-right ml-1 text-xs"></i></a>
+                </div>
+                <div class="service-card reveal hover-trigger" style="transition-delay:200ms">
+                    <div class="service-icon"><i class="fas fa-network-wired"></i></div>
+                    <h3 class="text-xl font-bold text-white mb-3">IoT &amp; Embedded Systems</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-4">Connected devices and smart hardware solutions. From sensors to cloud dashboards — we build the future of connected technology.</p>
+                    <a href="#contact" class="text-brand-green text-sm font-medium hover:text-white transition-colors">Learn More <i class="fas fa-arrow-right ml-1 text-xs"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== TECH STACK SECTION ===== -->
+    <section id="tech" class="py-32 px-6 bg-brand-darker border-y border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <p class="text-brand-green font-mono text-sm mb-4 tracking-widest">OUR TOOLS</p>
+                <h2 class="text-4xl md:text-5xl font-display font-bold mb-4">Technologies We <span class="text-brand-green">Master</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">We use cutting-edge technologies to deliver world-class solutions.</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-4 reveal">
+                <div class="tech-badge"><i class="fab fa-react text-blue-400"></i> React.js</div>
+                <div class="tech-badge"><i class="fab fa-node text-green-500"></i> Node.js</div>
+                <div class="tech-badge"><i class="fab fa-python text-yellow-400"></i> Python</div>
+                <div class="tech-badge"><i class="fab fa-aws text-orange-400"></i> AWS</div>
+                <div class="tech-badge"><i class="fab fa-docker text-blue-500"></i> Docker</div>
+                <div class="tech-badge"><i class="fab fa-angular text-red-500"></i> Angular</div>
+                <div class="tech-badge"><i class="fab fa-vuejs text-green-400"></i> Vue.js</div>
+                <div class="tech-badge"><i class="fas fa-database text-blue-300"></i> MongoDB</div>
+                <div class="tech-badge"><i class="fas fa-server text-orange-300"></i> PostgreSQL</div>
+                <div class="tech-badge"><i class="fas fa-dharmachakra text-blue-400"></i> Kubernetes</div>
+                <div class="tech-badge"><i class="fab fa-git-alt text-orange-500"></i> Git</div>
+                <div class="tech-badge"><i class="fab fa-figma text-purple-400"></i> Figma</div>
+                <div class="tech-badge"><i class="fab fa-swift text-orange-400"></i> Swift</div>
+                <div class="tech-badge"><i class="fab fa-android text-green-400"></i> Kotlin</div>
+                <div class="tech-badge"><i class="fas fa-brain text-pink-400"></i> TensorFlow</div>
+                <div class="tech-badge"><i class="fas fa-robot text-blue-300"></i> OpenAI API</div>
+                <div class="tech-badge"><i class="fab fa-microsoft text-blue-400"></i> .NET</div>
+                <div class="tech-badge"><i class="fas fa-fire text-orange-400"></i> Next.js</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== PORTFOLIO SECTION ===== -->
+    <section id="portfolio" class="py-32 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <p class="text-brand-green font-mono text-sm mb-4 tracking-widest">OUR WORK</p>
+                <h2 class="text-4xl md:text-5xl font-display font-bold mb-4">Some of Our <span class="text-brand-green">Work</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Showcasing our best work across design, development, and strategy.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="portfolio-card reveal hover-trigger">
+                    <div class="relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop" alt="Enterprise SaaS Platform" loading="lazy">
+                        <div class="portfolio-overlay">
+                            <span class="text-brand-green text-xs font-mono mb-2">TECHNOLOGY</span>
+                            <h3 class="text-xl font-bold text-white">Enterprise SaaS Platform</h3>
+                            <p class="text-gray-300 text-sm mt-2">Full-stack SaaS delivering web, mobile, and automation solutions.</p>
+                            <div class="flex gap-2 mt-3 flex-wrap">
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-gray-300">Node.js</span>
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-gray-300">React</span>
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-gray-300">Azure</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="portfolio-card reveal hover-trigger" style="transition-delay:100ms">
+                    <div class="relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&h=400&fit=crop" alt="AI Compliance Tool" loading="lazy">
+                        <div class="portfolio-overlay">
+                            <span class="text-brand-green text-xs font-mono mb-2">REGTECH / AI</span>
+                            <h3 class="text-xl font-bold text-white">AI Compliance Tool</h3>
+                            <p class="text-gray-300 text-sm mt-2">AI-powered compliance tool ensuring product labels meet FDA standards.</p>
+                            <div class="flex gap-2 mt-3 flex-wrap">
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-gray-300">React</span>
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-gray-300">TypeScript</span>
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-gray-300">AI/ML</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="portfolio-card reveal hover-trigger" style="transition-delay:200ms">
+                    <div class="relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?w=600&h=400&fit=crop" alt="AI Workflow Marketplace" loading="lazy">
+                        <div class="portfolio-overlay">
+                            <span class="text-brand-green text-xs font-mono mb-2">AI / SAAS</span>
+                            <h3 class="text-xl font-bold text-white">AI Workflow Marketplace</h3>
+                            <p class="text-gray-300 text-sm mt-2">AI workflow automation marketplace with ready-to-use tools.</p>
+                            <div class="flex gap-2 mt-3 flex-wrap">
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-gray-300">React</span>
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-gray-300">.NET</span>
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-gray-300">Azure</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="portfolio-card reveal hover-trigger">
+                    <div class="relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=600&h=400&fit=crop" alt="Insurance Platform" loading="lazy">
+                        <div class="portfolio-overlay">
+                            <span class="text-brand-green text-xs font-mono mb-2">INSURANCE</span>
+                            <h3 class="text-xl font-bold text-white">Insurance Comparison Platform</h3>
+                            <p class="text-gray-300 text-sm mt-2">Helping clients find the right coverage at the best price.</p>
+                            <div class="flex gap-2 mt-3 flex-wrap">
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-gray-300">ReactJS</span>
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-gray-300">NextJS</span>
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-gray-300">AWS</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="portfolio-card reveal hover-trigger" style="transition-delay:100ms">
+                    <div class="relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600&h=400&fit=crop" alt="Education Platform" loading="lazy">
+                        <div class="portfolio-overlay">
+                            <span class="text-brand-green text-xs font-mono mb-2">EDUCATION</span>
+                            <h3 class="text-xl font-bold text-white">Social-Emotional Learning Platform</h3>
+                            <p class="text-gray-300 text-sm mt-2">Curriculum platform building character development in schools.</p>
+                            <div class="flex gap-2 mt-3 flex-wrap">
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-gray-300">React</span>
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-gray-300">Node.js</span>
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-gray-300">MongoDB</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="portfolio-card reveal hover-trigger" style="transition-delay:200ms">
+                    <div class="relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&h=400&fit=crop" alt="Digital Banking" loading="lazy">
+                        <div class="portfolio-overlay">
+                            <span class="text-brand-green text-xs font-mono mb-2">FINTECH</span>
+                            <h3 class="text-xl font-bold text-white">Digital Banking Solution</h3>
+                            <p class="text-gray-300 text-sm mt-2">Secure, scalable digital banking platform with real-time transactions.</p>
+                            <div class="flex gap-2 mt-3 flex-wrap">
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-gray-300">Java</span>
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-gray-300">Spring</span>
+                                <span class="px-2 py-1 bg-white/10 rounded text-xs text-gray-300">AWS</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== PROCESS SECTION (NEW) ===== -->
+    <section id="process" class="py-32 px-6 bg-brand-darker border-y border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <p class="text-brand-green font-mono text-sm mb-4 tracking-widest">HOW WE WORK</p>
+                <h2 class="text-4xl md:text-5xl font-display font-bold mb-4">Our <span class="text-brand-green">Process</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">A proven, transparent development process that delivers results on time and within budget.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="process-step reveal">
+                    <div class="step-number">01</div>
+                    <div class="w-12 h-12 rounded-xl bg-brand-green/10 border border-brand-green/20 flex items-center justify-center text-brand-green text-xl mb-5">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Discovery</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">We deep-dive into your business goals, pain points, and requirements to build a solid foundation.</p>
+                </div>
+                <div class="process-step reveal" style="transition-delay:100ms">
+                    <div class="step-number">02</div>
+                    <div class="w-12 h-12 rounded-xl bg-brand-green/10 border border-brand-green/20 flex items-center justify-center text-brand-green text-xl mb-5">
+                        <i class="fas fa-pencil-ruler"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Design</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">UI/UX wireframes and prototypes crafted to deliver seamless user experiences before a line of code is written.</p>
+                </div>
+                <div class="process-step reveal" style="transition-delay:200ms">
+                    <div class="step-number">03</div>
+                    <div class="w-12 h-12 rounded-xl bg-brand-green/10 border border-brand-green/20 flex items-center justify-center text-brand-green text-xl mb-5">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Development</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Agile sprints with regular demos. Clean, scalable code with full transparency throughout the build phase.</p>
+                </div>
+                <div class="process-step reveal" style="transition-delay:300ms">
+                    <div class="step-number">04</div>
+                    <div class="w-12 h-12 rounded-xl bg-brand-green/10 border border-brand-green/20 flex items-center justify-center text-brand-green text-xl mb-5">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Launch &amp; Support</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Rigorous QA, smooth deployment, and ongoing maintenance to keep your product running at peak performance.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== ABOUT SECTION ===== -->
+    <section id="about" class="py-32 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="reveal">
+                    <p class="text-brand-green font-mono text-sm mb-4 tracking-widest">ABOUT US</p>
+                    <h2 class="text-4xl md:text-5xl font-display font-bold mb-6 leading-tight">
+                        Trusted by Leading <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-green to-emerald-400 italic">Brands</span> and Startups
+                    </h2>
+                    <p class="text-gray-400 mb-6 leading-relaxed text-lg">
+                        Xeven Solutions is a team of expert developers, designers, and strategists who've been delivering digital success for more than a decade.
+                    </p>
+                    <p class="text-gray-400 mb-8 leading-relaxed">
+                        We operate across <strong class="text-white">Pakistan</strong>, <strong class="text-white">UAE</strong>, <strong class="text-white">Saudi Arabia</strong>, and the <strong class="text-white">USA</strong>. Our global presence allows us to serve clients across time zones with dedicated support and transparent communication.
+                    </p>
+                    <div class="grid grid-cols-2 gap-6 mb-8">
+                        <div class="glass-card rounded-2xl p-6 text-center">
+                            <div class="text-4xl font-display font-bold text-brand-green mb-2">150+</div>
+                            <div class="text-sm text-gray-400">Projects Delivered</div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-6 text-center">
+                            <div class="text-4xl font-display font-bold text-brand-green mb-2">98%</div>
+                            <div class="text-sm text-gray-400">Client Satisfaction</div>
+                        </div>
+                    </div>
+                    <a href="#contact" class="inline-flex items-center gap-2 px-7 py-3.5 bg-brand-green text-brand-dark font-bold rounded-full hover:bg-white transition-all hover-trigger">
+                        Work With Us <i class="fas fa-arrow-right text-sm"></i>
+                    </a>
+                </div>
+                <div class="relative reveal" style="transition-delay:200ms">
+                    <div class="aspect-square rounded-3xl overflow-hidden relative border border-white/10 bg-brand-gray">
+                        <div class="absolute inset-0 bg-gradient-to-br from-brand-green/10 to-transparent"></div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="text-center space-y-4 p-8">
+                                <div class="text-7xl font-display font-bold text-white/5 select-none">XEVEN</div>
+                                <div class="grid grid-cols-2 gap-4 mt-6">
+                                    <div class="bg-white/3 border border-white/8 rounded-xl p-4 text-center">
+                                        <div class="text-brand-green font-display font-bold text-2xl">10+</div>
+                                        <div class="text-gray-500 text-xs mt-1">Years</div>
+                                    </div>
+                                    <div class="bg-white/3 border border-white/8 rounded-xl p-4 text-center">
+                                        <div class="text-brand-green font-display font-bold text-2xl">50+</div>
+                                        <div class="text-gray-500 text-xs mt-1">Experts</div>
+                                    </div>
+                                    <div class="bg-white/3 border border-white/8 rounded-xl p-4 text-center">
+                                        <div class="text-brand-green font-display font-bold text-2xl">4</div>
+                                        <div class="text-gray-500 text-xs mt-1">Countries</div>
+                                    </div>
+                                    <div class="bg-white/3 border border-white/8 rounded-xl p-4 text-center">
+                                        <div class="text-brand-green font-display font-bold text-2xl">24/7</div>
+                                        <div class="text-gray-500 text-xs mt-1">Support</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#00ff88 1px, transparent 1px); background-size: 30px 30px;"></div>
+                    </div>
+                    <div class="absolute -top-4 -right-4 w-24 h-24 border-t-2 border-r-2 border-brand-green/30 rounded-tr-3xl"></div>
+                    <div class="absolute -bottom-4 -left-4 w-24 h-24 border-b-2 border-l-2 border-brand-green/30 rounded-bl-3xl"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+  
+ <!-- ===== CEO SECTION ===== -->
+<section id="ceo" class="py-32 px-6 bg-brand-darker border-y border-white/5">
+    <div class="max-w-7xl mx-auto">
+
+        <!-- Section Header -->
+        <div class="text-center mb-16 reveal">
+            <p class="text-brand-green font-mono text-sm mb-4 tracking-widest">LEADERSHIP</p>
+            <h2 class="text-4xl md:text-5xl font-display font-bold mb-4">
+                Meet Our <span class="text-brand-green">CEO</span>
+            </h2>
+        </div>
+
+        <!-- CEO Card -->
+        <div class="max-w-5xl mx-auto reveal">
+            <div id="ceo-card" style="
+                display: flex;
+                flex-direction: row;
+                align-items: stretch;
+                background: rgba(17,17,17,0.85);
+                border: 1px solid rgba(0,255,136,0.12);
+                border-radius: 28px;
+                overflow: hidden;
+                position: relative;
+            ">
+                <!-- Green top line -->
+                <div style="position:absolute; top:0; left:0; right:0; height:2px;
+                     background: linear-gradient(90deg, transparent, #00ff88, transparent); z-index:2;"></div>
+
+                <!-- ===== LEFT — CEO PHOTO ===== -->
+                <div id="ceo-img-wrap" style="
+                    flex-shrink: 0;
+                    width: 400px;
+                    position: relative;
+                    overflow: hidden;
+                ">
+                    <!-- Corner accent top-left -->
+                    <div style="position:absolute; top:0; left:0; width:50px; height:50px;
+                         border-top: 2px solid rgba(0,255,136,0.4);
+                         border-left: 2px solid rgba(0,255,136,0.4);
+                         border-radius: 28px 0 0 0; z-index:4; pointer-events:none;"></div>
+
+                    <!-- Corner accent bottom-right -->
+                    <div style="position:absolute; bottom:0; right:0; width:50px; height:50px;
+                         border-bottom: 2px solid rgba(0,255,136,0.3);
+                         border-right: 2px solid rgba(0,255,136,0.3);
+                         z-index:4; pointer-events:none;"></div>
+
+                    <!-- Dot pattern — z-index 0 so it stays BEHIND image -->
+                    <div style="position:absolute; inset:0;
+                         background-image: radial-gradient(rgba(0,255,136,0.07) 1px, transparent 1px);
+                         background-size: 20px 20px; z-index:0;"></div>
+
+                    <!-- Green glow at BOTTOM only — z-index 1 so behind image -->
+                    <div style="position:absolute; bottom:0; left:0; right:0; height:120px;
+                         background: linear-gradient(to top, rgba(0,255,136,0.08), transparent);
+                         z-index:1; pointer-events:none;"></div>
+
+                    <!-- AHAD PHOTO — z-index 3 so it stays ON TOP of overlays -->
+                    <img
+                        src="Ahad1.jpeg"
+                        alt="Ahad Noor — CEO Xeven Solutions"
+                        style="
+                            width: 100%;
+                            height: 100%;
+                            min-height: 480px;
+                            object-fit: cover;
+                            object-position: center top;
+                            display: block;
+                            position: relative;
+                            z-index: 3;
+                        "
+                        onerror="this.style.display='none'; document.getElementById('ceo-ph').style.display='flex';"
+                    >
+                    <!-- Placeholder -->
+                    <div id="ceo-ph" style="
+                        display: none;
+                        width: 100%; min-height: 480px;
+                        background: rgba(0,255,136,0.04);
+                        align-items: center; justify-content: center;
+                        flex-direction: column; gap: 12px;
+                        color: rgba(0,255,136,0.4);
+                        position: relative; z-index: 3;
+                    ">
+                        <i class="fas fa-user" style="font-size:4rem;"></i>
+                        <span style="font-size:0.78rem; color:#444;">Ahad1.jpeg</span>
+                    </div>
+                </div>
+
+                <!-- ===== RIGHT — CEO CONTENT ===== -->
+                <div style="
+                    flex: 1;
+                    padding: 48px 44px;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    min-width: 0;
+                ">
+                    <!-- Badge -->
+                    <div style="
+                        display: inline-flex; align-items: center; gap: 7px;
+                        padding: 6px 14px;
+                        background: rgba(0,255,136,0.08);
+                        border: 1px solid rgba(0,255,136,0.2);
+                        border-radius: 50px;
+                        font-size: 0.7rem; font-weight: 700;
+                        color: #00ff88; letter-spacing: 0.14em;
+                        text-transform: uppercase;
+                        margin-bottom: 22px;
+                        width: fit-content;
+                    ">
+                        <span style="width:5px;height:5px;border-radius:50%;background:#00ff88;
+                              animation:blink 2s ease-in-out infinite;flex-shrink:0;"></span>
+                        Founder &amp; CEO
+                    </div>
+
+                    <!-- Name -->
+                    <h3 style="
+                        font-family: 'Space Grotesk', sans-serif;
+                        font-size: 2.2rem; font-weight: 800;
+                        color: #fff; line-height: 1.1;
+                        margin-bottom: 5px;
+                        letter-spacing: -0.02em;
+                    ">Ahad Noor</h3>
+
+                    <!-- Company -->
+                    <p style="color:#00ff88; font-size:0.83rem; font-weight:600;
+                        letter-spacing:0.08em; text-transform:uppercase; margin-bottom:22px;">
+                        Xeven Solutions
+                    </p>
+
+                    <!-- Divider -->
+                    <div style="width:40px; height:2px;
+                         background:linear-gradient(90deg,#00ff88,transparent);
+                         margin-bottom:22px;"></div>
+
+                    <!-- Quote mark -->
+                    <div style="font-size:3rem; color:rgba(0,255,136,0.12);
+                         font-family:'Space Grotesk',sans-serif;
+                         line-height:1; margin-bottom:4px;">"</div>
+
+                    <!-- Quote -->
+                    <p style="
+                        color: rgba(255,255,255,0.62);
+                        font-size: 0.97rem; line-height: 1.85;
+                        font-style: italic; margin-bottom: 28px;
+                    ">
+                        We don't just write code — we build solutions that transform businesses.
+                        Our mission is to deliver world-class software that creates real impact
+                        for every client we work with.
+                    </p>
+
+                    <!-- Stats box -->
+                    <div style="display:flex; gap:0; margin-bottom:28px;
+                         background:rgba(255,255,255,0.025);
+                         border:1px solid rgba(255,255,255,0.06);
+                         border-radius:12px; overflow:hidden;">
+                        <div style="flex:1; padding:14px 10px; text-align:center;
+                             border-right:1px solid rgba(255,255,255,0.06);">
+                            <div style="font-family:'Space Grotesk',sans-serif;
+                                 font-size:1.5rem; font-weight:800; color:#00ff88;">10+</div>
+                            <div style="font-size:0.68rem; color:#555; margin-top:3px;">Years</div>
+                        </div>
+                        <div style="flex:1; padding:14px 10px; text-align:center;
+                             border-right:1px solid rgba(255,255,255,0.06);">
+                            <div style="font-family:'Space Grotesk',sans-serif;
+                                 font-size:1.5rem; font-weight:800; color:#00ff88;">150+</div>
+                            <div style="font-size:0.68rem; color:#555; margin-top:3px;">Projects</div>
+                        </div>
+                        <div style="flex:1; padding:14px 10px; text-align:center;">
+                            <div style="font-family:'Space Grotesk',sans-serif;
+                                 font-size:1.5rem; font-weight:800; color:#00ff88;">4</div>
+                            <div style="font-size:0.68rem; color:#555; margin-top:3px;">Countries</div>
+                        </div>
+                    </div>
+
+                    <!-- Social links -->
+                    <div style="display:flex; gap:9px;">
+                        <a href="#" style="width:36px;height:36px;border-radius:50%;
+                             background:rgba(255,255,255,0.04);
+                             border:1px solid rgba(255,255,255,0.08);
+                             display:flex;align-items:center;justify-content:center;
+                             color:rgba(255,255,255,0.35);font-size:0.8rem;transition:all 0.22s;"
+                           onmouseover="this.style.color='#00ff88';this.style.borderColor='rgba(0,255,136,0.3)';this.style.background='rgba(0,255,136,0.07)'"
+                           onmouseout="this.style.color='rgba(255,255,255,0.35)';this.style.borderColor='rgba(255,255,255,0.08)';this.style.background='rgba(255,255,255,0.04)'">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                        <a href="#" style="width:36px;height:36px;border-radius:50%;
+                             background:rgba(255,255,255,0.04);
+                             border:1px solid rgba(255,255,255,0.08);
+                             display:flex;align-items:center;justify-content:center;
+                             color:rgba(255,255,255,0.35);font-size:0.8rem;transition:all 0.22s;"
+                           onmouseover="this.style.color='#00ff88';this.style.borderColor='rgba(0,255,136,0.3)';this.style.background='rgba(0,255,136,0.07)'"
+                           onmouseout="this.style.color='rgba(255,255,255,0.35)';this.style.borderColor='rgba(255,255,255,0.08)';this.style.background='rgba(255,255,255,0.04)'">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" style="width:36px;height:36px;border-radius:50%;
+                             background:rgba(255,255,255,0.04);
+                             border:1px solid rgba(255,255,255,0.08);
+                             display:flex;align-items:center;justify-content:center;
+                             color:rgba(255,255,255,0.35);font-size:0.8rem;transition:all 0.22s;"
+                           onmouseover="this.style.color='#00ff88';this.style.borderColor='rgba(0,255,136,0.3)';this.style.background='rgba(0,255,136,0.07)'"
+                           onmouseout="this.style.color='rgba(255,255,255,0.35)';this.style.borderColor='rgba(255,255,255,0.08)';this.style.background='rgba(255,255,255,0.04)'">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<style>
+@keyframes blink {
+    0%,100%{opacity:1} 50%{opacity:0.3}
+}
+
+/* ===== MOBILE CEO ===== */
+@media (max-width: 768px) {
+    #ceo-card {
+        flex-direction: column !important;
+    }
+    #ceo-img-wrap {
+        width: 100% !important;
+        max-width: 500px !important;
+        margin: 0 auto !important;
+        min-height: 340px !important;
+    }
+    #ceo-img-wrap img {
+        min-height: 340px !important;
+        object-position: center 15% !important;
+    }
+    #ceo-card > div:last-child {
+        padding: 28px 22px !important;
+    }
+}
+</style>
+ 
+ 
+
+    <!-- ===== TESTIMONIALS SECTION ===== -->
+    <section class="py-32 px-6 bg-brand-darker border-y border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <p class="text-brand-green font-mono text-sm mb-4 tracking-widest">TESTIMONIALS</p>
+                <h2 class="text-4xl md:text-5xl font-display font-bold mb-4">What Clients <span class="text-brand-green">Say</span></h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="testimonial-card reveal hover-trigger">
+                    <div class="flex text-brand-green mb-4">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6 italic leading-relaxed">"Xeven transformed our outdated system into a modern, scalable platform. Their team's expertise in AI integration gave us a true competitive edge."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-brand-green/20 flex items-center justify-center text-brand-green font-bold">AK</div>
+                        <div>
+                            <div class="font-semibold text-white">Ahmed Khan</div>
+                            <div class="text-sm text-gray-500">CTO, TechVentures</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card reveal hover-trigger" style="transition-delay:100ms">
+                    <div class="flex text-brand-green mb-4">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6 italic leading-relaxed">"Professional, timely, and incredibly skilled. The mobile app they built for us hit 50K+ downloads in just 3 months. Truly impressive!"</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-brand-green/20 flex items-center justify-center text-brand-green font-bold">SR</div>
+                        <div>
+                            <div class="font-semibold text-white">Sarah Rahman</div>
+                            <div class="text-sm text-gray-500">Founder, HealthPlus</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card reveal hover-trigger" style="transition-delay:200ms">
+                    <div class="flex text-brand-green mb-4">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6 italic leading-relaxed">"Their DevOps team migrated our entire infrastructure to AWS with zero downtime. Exceptional work ethic and outstanding communication."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-brand-green/20 flex items-center justify-center text-brand-green font-bold">MJ</div>
+                        <div>
+                            <div class="font-semibold text-white">Mohammad Javed</div>
+                            <div class="text-sm text-gray-500">Director, DataFlow</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CONTACT SECTION ===== -->
+    <section id="contact" class="py-32 px-6 relative">
+        <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-transparent via-brand-green/3 to-transparent pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="text-center mb-16 reveal">
+                <p class="text-brand-green font-mono text-sm mb-4 tracking-widest">GET IN TOUCH</p>
+                <h2 class="text-4xl md:text-5xl font-display font-bold mb-4">Start Your <span class="text-brand-green">Project</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Tell us about your project and we'll get back to you within 24 hours with a free consultation.</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-12">
+                <!-- Contact Info -->
+                <div class="lg:col-span-2 space-y-6 reveal">
+                    <div class="glass-card rounded-2xl p-6 hover-trigger">
+                        <div class="w-12 h-12 rounded-xl bg-brand-green/10 border border-brand-green/20 flex items-center justify-center text-brand-green mb-4">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-white mb-2">Email Us</h3>
+                        <p class="text-gray-400 text-sm mb-3">For project inquiries</p>
+                        <a href="ahad.webdev0@gmail.com" class="text-brand-green hover:text-white transition-colors font-mono text-sm">ahad.webdev0@gmail.com</a>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 hover-trigger">
+                        <div class="w-12 h-12 rounded-xl bg-brand-green/10 border border-brand-green/20 flex items-center justify-center text-brand-green mb-4">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-white mb-2">Call Us</h3>
+                        <p class="text-gray-400 text-sm mb-3">Mon–Fri, 9AM–6PM PKT</p>
+                        <a href="tel:+923704084506" class="text-brand-green font-mono text-sm hover:text-white transition-colors">+92 370 4084506</a>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 hover-trigger">
+                        <div class="w-12 h-12 rounded-xl bg-brand-green/10 border border-brand-green/20 flex items-center justify-center text-brand-green mb-4">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-white mb-2">Our Offices</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed">
+                            Karachi, Pakistan<br>
+                            Dubai, UAE<br>
+                            Riyadh, KSA<br>
+                            New York, USA
+                        </p>
+                    </div>
+                </div>
+                <!-- Contact Form -->
+                <div class="lg:col-span-3 reveal" style="transition-delay:200ms">
+                    <div class="contact-form-wrapper">
+                        <div id="form-success" class="hidden mb-6 p-4 bg-brand-green/10 border border-brand-green/30 rounded-xl text-brand-green text-center">
+                            <i class="fas fa-check-circle text-2xl mb-2 block"></i>
+                            <strong>Message Sent!</strong> We'll get back to you within 24 hours.
+                        </div>
+                        <form id="contact-form" onsubmit="handleFormSubmit(event)" novalidate>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="form-group">
+                                    <input type="text" id="name" class="form-input" placeholder="Your Name" required>
+                                </div>
+                                <div class="form-group">
+                                    <input type="email" id="email" class="form-input" placeholder="Email Address" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <input type="text" id="company" class="form-input" placeholder="Company Name (optional)">
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="form-group">
+                                    <select id="service" class="form-input" style="color:#555" onchange="this.style.color='#fff'">
+                                        <option value="" disabled selected style="color:#555">Select Service</option>
+                                        <option value="custom">Custom Software</option>
+                                        <option value="mobile">Mobile App</option>
+                                        <option value="ai">AI/ML Development</option>
+                                        <option value="data">Data Analytics</option>
+                                        <option value="devops">DevOps/Cloud</option>
+                                        <option value="iot">IoT Solutions</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <select id="budget" class="form-input" style="color:#555" onchange="this.style.color='#fff'">
+                                        <option value="" disabled selected style="color:#555">Budget Range</option>
+                                        <option value="5k-10k">$5,000 – $10,000</option>
+                                        <option value="10k-25k">$10,000 – $25,000</option>
+                                        <option value="25k-50k">$25,000 – $50,000</option>
+                                        <option value="50k+">$50,000+</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <textarea id="message" class="form-input form-textarea" placeholder="Tell us about your project requirements..." required></textarea>
+                            </div>
+                            <button type="submit" class="submit-btn hover-trigger" id="submit-btn">
+                                Send Message <i class="fas fa-paper-plane ml-2"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="py-12 px-6 border-t border-white/5 bg-brand-darker">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                <div class="md:col-span-2">
+                    <a href="#home" class="text-2xl font-display font-bold text-white tracking-tighter mb-4 inline-block">
+                        Xeven<span class="text-brand-green">.</span>
+                    </a>
+                    <p class="text-gray-400 text-sm max-w-md mb-6">Custom software development company for enterprises and startups. Delivering digital success across Pakistan, UAE, KSA, and USA.</p>
+                    <div class="flex gap-4">
+                        <a href="#" aria-label="LinkedIn" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-brand-green hover:border-brand-green/30 transition-all"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" aria-label="Twitter" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-brand-green hover:border-brand-green/30 transition-all"><i class="fab fa-twitter"></i></a>
+                        <a href="#" aria-label="GitHub" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-brand-green hover:border-brand-green/30 transition-all"><i class="fab fa-github"></i></a>
+                        <a href="#" aria-label="Instagram" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-brand-green hover:border-brand-green/30 transition-all"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Services</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#services" class="hover:text-brand-green transition-colors">Custom Software</a></li>
+                        <li><a href="#services" class="hover:text-brand-green transition-colors">Mobile Apps</a></li>
+                        <li><a href="#services" class="hover:text-brand-green transition-colors">AI/ML Solutions</a></li>
+                        <li><a href="#services" class="hover:text-brand-green transition-colors">Data Analytics</a></li>
+                        <li><a href="#services" class="hover:text-brand-green transition-colors">DevOps &amp; Cloud</a></li>
+                        <li><a href="#services" class="hover:text-brand-green transition-colors">IoT Systems</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#about" class="hover:text-brand-green transition-colors">About Us</a></li>
+                        <li><a href="#portfolio" class="hover:text-brand-green transition-colors">Portfolio</a></li>
+                        <li><a href="#process" class="hover:text-brand-green transition-colors">Our Process</a></li>
+                        <li><a href="#contact" class="hover:text-brand-green transition-colors">Careers</a></li>
+                        <li><a href="#contact" class="hover:text-brand-green transition-colors">Contact</a></li>
+                        <li><a href="#" class="hover:text-brand-green transition-colors">Blog</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-gray-600 text-sm">&copy; 2026 Xeven Solutions. All rights reserved.</p>
+                <div class="flex gap-6 text-sm text-gray-600">
+                    <a href="#" class="hover:text-brand-green transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-brand-green transition-colors">Terms of Service</a>
+                    <a href="#" class="hover:text-brand-green transition-colors">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===== AI CHATBOT ===== -->
+    <div id="ai-chatbot">
+        <div class="chat-window" id="chat-window">
+            <div class="chat-header">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-brand-green/20 border border-brand-green/30 flex items-center justify-center">
+                        <i class="fas fa-robot text-brand-green"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-white text-sm">Xeven AI Assistant</h4>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-brand-green inline-block animate-pulse"></span>
+                            <p class="text-xs text-gray-400">Online now</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="chat-close" onclick="toggleChat()" aria-label="Close chat">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot">
+                    👋 Hi! I'm Xeven's AI assistant. Ask me about our <strong>services</strong>, <strong>tech stack</strong>, <strong>pricing</strong>, or <strong>how to start a project</strong>!
+                </div>
+            </div>
+            <div class="quick-suggestions" id="quick-suggestions">
+                <span class="suggestion-chip" onclick="sendQuickMessage('What services do you offer?')">Services?</span>
+                <span class="suggestion-chip" onclick="sendQuickMessage('What is your tech stack?')">Tech Stack</span>
+                <span class="suggestion-chip" onclick="sendQuickMessage('What are your rates?')">Pricing</span>
+                <span class="suggestion-chip" onclick="sendQuickMessage('How do I start a project?')">Start Project</span>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chat-input" placeholder="Type your message..." onkeydown="handleChatKeydown(event)" autocomplete="off">
+                <button class="chat-send" onclick="sendMessage()" aria-label="Send message">
+                    <i class="fas fa-paper-plane text-sm"></i>
+                </button>
+            </div>
+        </div>
+        <button class="chat-toggle" id="chat-toggle" onclick="toggleChat()" aria-label="Open chat">
+            <i class="fas fa-comment-dots" id="chat-icon"></i>
+        </button>
+    </div>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+    
+    document.addEventListener('DOMContentLoaded', () => {
+    initScrollAnimations();
+    animateStats();
+});
+
+ 
+    // ===== CUSTOM CURSOR =====
+    const cursorDot = document.querySelector('.cursor-dot');
+    const cursorOutline = document.querySelector('.cursor-outline');
+
+    if (cursorDot && cursorOutline) {
+        document.addEventListener('mousemove', (e) => {
+            cursorDot.style.left = e.clientX + 'px';
+            cursorDot.style.top = e.clientY + 'px';
+            cursorOutline.animate({ left: e.clientX + 'px', top: e.clientY + 'px' }, { duration: 500, fill: 'forwards' });
+        });
+        document.querySelectorAll('.hover-trigger').forEach(el => {
+            el.addEventListener('mouseenter', () => cursorOutline.classList.add('hovered'));
+            el.addEventListener('mouseleave', () => cursorOutline.classList.remove('hovered'));
+        });
+    }
+
+    // ===== PARTICLE NETWORK =====
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let w, h, particles = [];
+    const PARTICLE_COUNT = 120;
+    const CONNECTION_DIST = 140;
+    let mouseX = -9999, mouseY = -9999;
+
+    function resizeCanvas() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    document.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+    document.addEventListener('mouseleave', () => { mouseX = -9999; mouseY = -9999; });
+
+    class Particle {
+        constructor() { this.reset(); }
+        reset() {
+            this.x = Math.random() * w;
+            this.y = Math.random() * h;
+            this.vx = (Math.random() - 0.5) * 0.45;
+            this.vy = (Math.random() - 0.5) * 0.45;
+            this.size = Math.random() * 1.8 + 0.8;
+        }
+        update() {
+            this.x += this.vx;
+            this.y += this.vy;
+            if (this.x < 0 || this.x > w) this.vx *= -1;
+            if (this.y < 0 || this.y > h) this.vy *= -1;
+            const dx = mouseX - this.x;
+            const dy = mouseY - this.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 180) {
+                this.x += dx * 0.008;
+                this.y += dy * 0.008;
+            }
+        }
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0,255,136,0.55)';
+            ctx.fill();
+        }
+    }
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+
+    function animateParticles() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+                const dx = particles[i].x - particles[j].x;
+                const dy = particles[i].y - particles[j].y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < CONNECTION_DIST) {
+                    ctx.beginPath();
+                    ctx.moveTo(particles[i].x, particles[i].y);
+                    ctx.lineTo(particles[j].x, particles[j].y);
+                    ctx.strokeStyle = `rgba(0,255,136,${0.12 * (1 - dist / CONNECTION_DIST)})`;
+                    ctx.lineWidth = 0.8;
+                    ctx.stroke();
+                }
+            }
+        }
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // ===== SCROLL ANIMATIONS =====
+    function initScrollAnimations() {
+        const reveals = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.08 });
+        reveals.forEach(r => observer.observe(r));
+    }
+
+    // ===== STATS COUNTER ANIMATION =====
+    function animateStats() {
+        const statEls = document.querySelectorAll('.stat-number[data-target]');
+        statEls.forEach(el => {
+            const target = parseInt(el.getAttribute('data-target'));
+            const suffix = target === 4 ? '' : '+';
+            let current = 0;
+            const step = Math.ceil(target / 40);
+            const timer = setInterval(() => {
+                current += step;
+                if (current >= target) { current = target; clearInterval(timer); }
+                el.textContent = current + suffix;
+            }, 40);
+        });
+    }
+
+    // ===== NAVBAR SCROLL EFFECT =====
+    window.addEventListener('scroll', () => {
+        const nav = document.getElementById('navbar');
+        if (window.scrollY > 50) {
+            nav.style.background = 'rgba(5,5,5,0.92)';
+            nav.style.backdropFilter = 'blur(16px)';
+            nav.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+        } else {
+            nav.style.background = 'transparent';
+            nav.style.backdropFilter = 'none';
+            nav.style.borderBottom = 'none';
+        }
+    });
+
+    // ===== MOBILE MENU =====
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const closeMenuBtn = document.getElementById('close-menu');
+
+    mobileBtn.addEventListener('click', () => {
+        mobileMenu.classList.remove('hidden');
+        mobileMenu.classList.add('flex');
+    });
+    closeMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        mobileMenu.classList.remove('flex');
+    });
+    document.querySelectorAll('.mobile-link').forEach(link => {
+        link.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+            mobileMenu.classList.remove('flex');
+        });
+    });
+
+    // ===== CONTACT FORM =====
+    function handleFormSubmit(e) {
+        e.preventDefault();
+        const btn = document.getElementById('submit-btn');
+        const form = e.target;
+
+        // Basic validation
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const message = document.getElementById('message').value.trim();
+        if (!name || !email || !message) return;
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Sending...';
+
+        setTimeout(() => {
+            form.reset();
+            document.querySelectorAll('select.form-input').forEach(s => s.style.color = '#555');
+            btn.innerHTML = '<i class="fas fa-check mr-2"></i> Message Sent!';
+            btn.style.background = '#00cc6a';
+            document.getElementById('form-success').classList.remove('hidden');
+
+            setTimeout(() => {
+                btn.innerHTML = 'Send Message <i class="fas fa-paper-plane ml-2"></i>';
+                btn.style.background = '';
+                btn.disabled = false;
+                document.getElementById('form-success').classList.add('hidden');
+            }, 4000);
+        }, 1800);
+    }
+
+    // ===== AI CHATBOT =====
+    let chatOpen = false;
+
+    function toggleChat() {
+        chatOpen = !chatOpen;
+        const win = document.getElementById('chat-window');
+        const icon = document.getElementById('chat-icon');
+        if (chatOpen) {
+            win.classList.add('active');
+            icon.className = 'fas fa-times';
+        } else {
+            win.classList.remove('active');
+            icon.className = 'fas fa-comment-dots';
+        }
+    }
+
+    function handleChatKeydown(e) {
+        if (e.key === 'Enter' && !e.shiftKey) sendMessage();
+    }
+
+    function sendQuickMessage(text) {
+        document.getElementById('chat-input').value = text;
+        sendMessage();
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (!text) return;
+        addMessage(text, 'user');
+        input.value = '';
+
+        const suggestions = document.getElementById('quick-suggestions');
+        if (suggestions) suggestions.style.display = 'none';
+
+        showTyping();
+        const delay = 900 + Math.random() * 800;
+        setTimeout(() => {
+            removeTyping();
+            addMessage(getAIResponse(text), 'bot');
+        }, delay);
+    }
+
+    function addMessage(html, sender) {
+        const msgContainer = document.getElementById('chat-messages');
+        const div = document.createElement('div');
+        div.className = 'message ' + sender;
+        div.innerHTML = html;
+        msgContainer.appendChild(div);
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+    }
+
+    function showTyping() {
+        const msgContainer = document.getElementById('chat-messages');
+        const div = document.createElement('div');
+        div.className = 'message bot typing-indicator';
+        div.id = 'typing-bubble';
+        div.innerHTML = '<span></span><span></span><span></span>';
+        msgContainer.appendChild(div);
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+    }
+
+    function removeTyping() {
+        const t = document.getElementById('typing-bubble');
+        if (t) t.remove();
+    }
+
+    // ===== COMPLETE AI RESPONSE FUNCTION =====
+    function getAIResponse(input) {
+        const t = input.toLowerCase();
+
+        if (t.includes('service') || t.includes('offer') || t.includes('what do you do') || t.includes('kya karte')) {
+            return "We offer 6 core services:<br><br>🟢 <strong>Custom Software Development</strong><br>🟢 <strong>Mobile App Development</strong> (iOS &amp; Android)<br>🟢 <strong>AI/ML Product Development</strong><br>🟢 <strong>Data Analytics &amp; BI</strong><br>🟢 <strong>DevOps &amp; Cloud Management</strong><br>🟢 <strong>IoT &amp; Embedded Systems</strong><br><br>Which service interests you?";
+        }
+
+        if (t.includes('tech') || t.includes('stack') || t.includes('technology') || t.includes('framework')) {
+            return "Our tech stack covers the full spectrum:<br><br>⚡ <strong>Frontend:</strong> React, Next.js, Angular, Vue<br>⚡ <strong>Backend:</strong> Node.js, Python, .NET, Java<br>⚡ <strong>Mobile:</strong> Swift, Kotlin, Flutter, React Native<br>⚡ <strong>Cloud:</strong> AWS, Azure, GCP<br>⚡ <strong>DevOps:</strong> Docker, Kubernetes, CI/CD<br>⚡ <strong>AI/ML:</strong> TensorFlow, PyTorch, OpenAI API";
+        }
+
+        if (t.includes('price') || t.includes('cost') || t.includes('rate') || t.includes('budget') || t.includes('how much') || t.includes('kitna')) {
+            return "Our pricing varies by project scope:<br><br>💰 <strong>Small Projects:</strong> $5,000 – $15,000<br>💰 <strong>Mid-size Apps:</strong> $15,000 – $50,000<br>💰 <strong>Enterprise Solutions:</strong> $50,000+<br>💰 <strong>Monthly Retainer:</strong> From $3,000/mo<br><br>📩 <a href='#contact' style='color:#00ff88'>Fill our contact form</a> for a free custom quote!";
+        }
+
+        if (t.includes('start') || t.includes('begin') || t.includes('project') || t.includes('how to') || t.includes('process')) {
+            return "Getting started is simple:<br><br>1️⃣ <strong>Fill the contact form</strong> on this page<br>2️⃣ <strong>Free consultation call</strong> within 24 hrs<br>3️⃣ <strong>Proposal &amp; timeline</strong> within 48 hrs<br>4️⃣ <strong>Kick-off</strong> after agreement<br><br>We follow Agile sprints with weekly demos. <a href='#contact' style='color:#00ff88'>Start now →</a>";
+        }
+
+        if (t.includes('location') || t.includes('office') || t.includes('where') || t.includes('country') || t.includes('pakistan') || t.includes('dubai') || t.includes('uae') || t.includes('usa')) {
+            return "We operate globally from 4 locations:<br><br>🌍 <strong>Karachi, Pakistan</strong> — HQ<br>🌍 <strong>Dubai, UAE</strong><br>🌍 <strong>Riyadh, Saudi Arabia</strong><br>🌍 <strong>New York, USA</strong><br><br>We serve clients worldwide across all time zones!";
+        }
+
+        if (t.includes('team') || t.includes('developer') || t.includes('people') || t.includes('employee')) {
+            return "Xeven Solutions has:<br><br>👥 <strong>50+ expert developers</strong><br>🎨 UI/UX designers<br>📊 Data scientists &amp; ML engineers<br>☁️ Cloud &amp; DevOps engineers<br>📱 Mobile app specialists<br><br>All team members are vetted senior professionals with 5+ years of experience.";
+        }
+
+        if (t.includes('experience') || t.includes('year') || t.includes('since') || t.includes('long')) {
+            return "Xeven Solutions has been delivering digital success for <strong>10+ years</strong>. We've completed <strong>150+ projects</strong> across fintech, healthcare, education, insurance, AI/SaaS, and more — with a <strong>98% client satisfaction rate</strong>.";
+        }
+
+        if (t.includes('ai') || t.includes('machine learning') || t.includes('ml') || t.includes('chatbot') || t.includes('llm') || t.includes('gpt')) {
+            return "Our AI/ML expertise includes:<br><br>🤖 <strong>LLM Integration</strong> (OpenAI, Gemini, Claude)<br>🤖 <strong>Custom ML Models</strong> (TensorFlow, PyTorch)<br>🤖 <strong>AI Chatbots &amp; Assistants</strong><br>🤖 <strong>Computer Vision</strong><br>🤖 <strong>Predictive Analytics</strong><br>🤖 <strong>NLP &amp; Text Processing</strong><br><br>We've built FDA-compliant AI tools, workflow automation, and intelligent SaaS products.";
+        }
+
+        if (t.includes('mobile') || t.includes('app') || t.includes('ios') || t.includes('android')) {
+            return "Our mobile development services:<br><br>📱 <strong>Native iOS</strong> — Swift &amp; SwiftUI<br>📱 <strong>Native Android</strong> — Kotlin &amp; Jetpack<br>📱 <strong>Cross-platform</strong> — Flutter &amp; React Native<br><br>We handle everything: design, development, App Store submission, and ongoing support. One of our apps hit <strong>50K+ downloads in 3 months</strong>!";
+        }
+
+        if (t.includes('portfolio') || t.includes('work') || t.includes('project') || t.includes('example') || t.includes('case')) {
+            return "We've delivered projects across many industries:<br><br>🏢 Enterprise SaaS Platforms<br>🏥 AI Healthcare Compliance Tools<br>🎓 Social-Emotional Learning Platforms<br>🏦 Digital Banking Solutions<br>🛡️ Insurance Comparison Platforms<br>🤖 AI Workflow Marketplaces<br><br>Check out our <a href='#portfolio' style='color:#00ff88'>Portfolio section</a> for details!";
+        }
+
+        if (t.includes('contact') || t.includes('email') || t.includes('phone') || t.includes('reach') || t.includes('talk')) {
+            return "You can reach us at:<br><br>📧 <strong>hello@xeven.solutions</strong><br>📞 <strong>+92 300 1234567</strong><br>⏰ Mon–Fri, 9AM–6PM PKT<br><br>Or <a href='#contact' style='color:#00ff88'>fill the contact form</a> and we'll respond within <strong>24 hours</strong>!";
+        }
+
+        if (t.includes('hello') || t.includes('hi') || t.includes('hey') || t.includes('salam') || t.includes('assalam')) {
+            return "👋 Hello! Welcome to Xeven Solutions! How can I help you today?<br><br>You can ask me about our <strong>services</strong>, <strong>tech stack</strong>, <strong>pricing</strong>, or <strong>how to get started</strong>.";
+        }
+
+        if (t.includes('thank') || t.includes('shukriya') || t.includes('thanks')) {
+            return "You're welcome! 😊 Is there anything else I can help you with? Feel free to <a href='#contact' style='color:#00ff88'>reach out directly</a> for a free consultation!";
+        }
+
+        // Default fallback
+        return "Thanks for your message! For a detailed answer, please <a href='#contact' style='color:#00ff88'>fill our contact form</a> or email us at <strong>hello@xeven.solutions</strong>. We typically respond within 24 hours.<br><br>You can also ask me about our services, pricing, tech stack, or team!";
+    }
+    </script>
+</body>
+</html>
